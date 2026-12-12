@@ -1,0 +1,75 @@
+:root {
+  --stone-bg: #f6f1e7;
+  --stone-card: #fffdf9;
+  --gold-accent: #c59b27;
+  --gold-dark: #9e7814;
+  --jerusalem-blue: #16324f;
+  --jerusalem-blue-light: #234b73;
+}
+
+body {
+  font-family: 'Heebo', sans-serif;
+  background-color: var(--stone-bg);
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(197, 155, 39, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(22, 50, 79, 0.08) 0%, transparent 45%);
+  color: #1e293b;
+  min-height: 100vh;
+}
+
+.title-font {
+  font-family: 'Frank Ruhl Libre', 'Montserrat', serif;
+}
+
+.jerusalem-border {
+  border: 2px solid rgba(197, 155, 39, 0.35);
+  box-shadow: 0 12px 32px -8px rgba(22, 50, 79, 0.14);
+}
+
+.option-btn {
+  transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.option-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--gold-accent);
+  box-shadow: 0 6px 16px -4px rgba(197, 155, 39, 0.25);
+}
+
+.option-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(197, 155, 39, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(197, 155, 39, 0); }
+}
+
+.active-team-badge {
+  animation: pulseGlow 2s infinite;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: fadeSlideUp 0.35s ease-out forwards;
+}
+
+#confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
