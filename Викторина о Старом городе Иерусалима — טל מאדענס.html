@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Старый город Иерусалима — Викторина | טל מאדענס</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts supporting Cyrillic, Hebrew, and Latin -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Montserrat:wght@600;700;800&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Rubik', 'Heebo', 'Montserrat', sans-serif;
+      background: radial-gradient(circle at top right, #1e293b, #0f172a 70%);
+      min-height: 100vh;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* Jerusalem Stone & Royal Gold subtle pattern */
+    .jerusalem-bg {
+      background-image:
+        radial-gradient(at 15% 15%, rgba(217, 155, 38, 0.14) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(56, 189, 248, 0.10) 0px, transparent 50%);
+    }
+
+    .glass-card {
+      background: rgba(30, 41, 59, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.55);
+    }
+
+    .gold-gradient {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .gold-gradient:hover {
+      background: linear-gradient(135deg, #fbbf24 0%, #b45309 100%);
+    }
+
+    .option-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.7);
+      background: rgba(51, 65, 85, 0.95);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    @keyframes pulse-fast {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .timer-urgent {
+      animation: pulse-fast 0.8s infinite;
+      color: #f87171;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-in {
+      animation: fadeSlideUp 0.35s ease-out forwards;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="jerusalem-bg flex flex-col justify-between selection:bg-amber-400 selection:text-slate-900">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Top Header -->
+  <header class="w-full max-w-5xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <!-- Stylized Jerusalem Tower / Lion Emblem SVG -->
+      <div class="w-11 h-11 rounded-2xl gold-gradient flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+        <svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21h18" />
+          <path d="M5 21V7l3-2 3 2v14" />
+          <path d="M13 21V9l3-2 3 2v12" />
+          <path d="M8 11h.01" />
+          <path d="M8 15h.01" />
+          <path d="M16 13h.01" />
+          <path d="M16 17h.01" />
+        </svg>
+      </div>
+      <div>
+        <span id="header-badge" class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
+          טל מאדענס
+        </span>
+        <h1 id="header-title" class="text-lg sm:text-xl font-bold text-white leading-tight">
+          Тайны Старого города
+        </h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Quick Menu Button (visible during gameplay) -->
+      <button id="header-menu-btn" type="button" onclick="confirmReturnToMenu()" class="hidden px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/80 text-sm font-medium text-slate-200 transition">
+        В меню
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="w-full max-w-5xl mx-auto px-4 py-4 flex-grow flex items-center justify-center">
+
+    <!-- ==================== SCREEN 1: SETUP & LANGUAGE MENU ==================== -->
+    <section id="setup-screen" class="w-full max-w-2xl glass-card rounded-3xl p-6 sm:p-9 animate-in">
+      <div class="text-center mb-7">
+        <h2 id="setup-heading" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mb-2">
+          Старый город Иерусалима
+        </h2>
+        <p id="setup-subheading" class="text-slate-300 text-sm sm:text-base">
+          Викторина для 8 класса • 30 секунд на каждый вопрос
+        </p>
+      </div>
+
+      <!-- Step 1: Language Selection -->
+      <div class="mb-7">
+        <label id="label-language" class="block text-sm font-semibold text-amber-200/90 mb-3">
+          1. Выберите язык игры / בחרו שפה / Choose Language:
+        </label>
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <button type="button" onclick="setLanguage('ru')" id="lang-btn-ru"
+            class="lang-btn py-3 px-3 rounded-2xl border-2 font-bold text-sm sm:text-base transition flex flex-col items-center justify-center gap-1">
+            <span class="text-lg">🇷🇺</span>
+            <span>Русский</span>
+          </button>
+          <button type="button" onclick="setLanguage('he')" id="lang-btn-he"
+            class="lang-btn py-3 px-3 rounded-2xl border-2 font-bold text-sm sm:text-base transition flex flex-col items-center justify-center gap-1">
+            <span class="text-lg">🇮🇱</span>
+            <span>עברית</span>
+          </button>
+          <button type="button" onclick="setLanguage('en')" id="lang-btn-en"
+            class="lang-btn py-3 px-3 rounded-2xl border-2 font-bold text-sm sm:text-base transition flex flex-col items-center justify-center gap-1">
+            <span class="text-lg">🇬🇧</span>
+            <span>English</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Number of Teams (1-4) -->
+      <div class="mb-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <label id="label-team-count" class="block text-sm font-semibold text-amber-200/90">
+            2. Количество команд (1–4):
+          </label>
+          <span id="question-plan-badge" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300">
+            По 6 вопросов на команду (всего 12)
+          </span>
+        </div>
+        <div class="grid grid-cols-4 gap-2.5 sm:gap-3">
+          <button type="button" onclick="setTeamCount(1)" id="count-btn-1" class="count-btn py-3 rounded-2xl border-2 font-extrabold text-lg transition">1</button>
+          <button type="button" onclick="setTeamCount(2)" id="count-btn-2" class="count-btn py-3 rounded-2xl border-2 font-extrabold text-lg transition">2</button>
+          <button type="button" onclick="setTeamCount(3)" id="count-btn-3" class="count-btn py-3 rounded-2xl border-2 font-extrabold text-lg transition">3</button>
+          <button type="button" onclick="setTeamCount(4)" id="count-btn-4" class="count-btn py-3 rounded-2xl border-2 font-extrabold text-lg transition">4</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Team Names -->
+      <div class="mb-8">
+        <label id="label-team-names" class="block text-sm font-semibold text-amber-200/90 mb-3">
+          3. Названия команд:
+        </label>
+        <div id="team-inputs-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Dynamically populated inputs -->
+        </div>
+      </div>
+
+      <!-- Start Game CTA -->
+      <button type="button" onclick="startGame()" id="start-game-btn"
+        class="w-full py-4 px-6 rounded-2xl gold-gradient text-slate-950 font-extrabold text-lg sm:text-xl shadow-xl shadow-amber-500/20 transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+        Начать игру
+      </button>
+    </section>
+
+    <!-- ==================== SCREEN 2: QUIZ GAMEPLAY ==================== -->
+    <section id="game-screen" class="hidden w-full max-w-4xl flex-col gap-4 animate-in">
+
+      <!-- Live Scoreboard -->
+      <div id="scoreboard-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+        <!-- Team score cards populated via JS -->
+      </div>
+
+      <!-- Main Question Card -->
+      <div class="glass-card rounded-3xl p-5 sm:p-8">
+        <!-- Top Status Bar: Question Counter, Active Team Turn, Timer -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-slate-700/80">
+          <div class="flex items-center gap-2.5">
+            <span id="question-counter" class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-amber-300 font-bold text-sm">
+              Вопрос 1 / 12
+            </span>
+            <span id="active-turn-badge" class="px-3.5 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-200 font-semibold text-sm">
+              Ход: Команда 1
+            </span>
+          </div>
+
+          <!-- 30-Second Timer -->
+          <div class="flex items-center gap-2 bg-slate-900/90 px-4 py-1.5 rounded-xl border border-slate-700">
+            <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="13" r="8" />
+              <path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6" />
+            </svg>
+            <span id="timer-text" class="font-extrabold text-xl tabular-nums text-white">30</span>
+            <span id="timer-sec-label" class="text-xs text-slate-400">сек</span>
+          </div>
+        </div>
+
+        <!-- Timer Progress Bar -->
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-6">
+          <div id="timer-bar" class="h-full bg-amber-400 transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+        </div>
+
+        <!-- Question Text -->
+        <h2 id="question-text" class="text-xl sm:text-2xl font-bold text-white leading-snug mb-6">
+          Текст вопроса...
+        </h2>
+
+        <!-- 4 Answer Options -->
+        <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+          <!-- Option buttons populated via JS -->
+        </div>
+
+        <!-- Feedback & Explanation Box (Hidden until answered or timeout) -->
+        <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border mt-4 animate-in">
+          <div class="flex items-start justify-between gap-3 mb-1.5">
+            <h3 id="feedback-title" class="font-extrabold text-base sm:text-lg">
+              Правильно! +1 балл
+            </h3>
+          </div>
+          <p id="feedback-explanation" class="text-sm sm:text-base text-slate-200 leading-relaxed mb-4">
+            Пояснение к ответу...
+          </p>
+          <div class="flex justify-end">
+            <button type="button" id="next-question-btn" onclick="nextQuestion()"
+              class="px-6 py-3 rounded-xl gold-gradient text-slate-950 font-bold text-base shadow-lg transition transform hover:-translate-y-0.5">
+              Следующий вопрос →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: WINNER & FINAL RESULTS ==================== -->
+    <section id="winner-screen" class="hidden w-full max-w-2xl glass-card rounded-3xl p-6 sm:p-10 text-center animate-in">
+      <div class="w-20 h-20 mx-auto mb-4 rounded-3xl gold-gradient flex items-center justify-center shadow-2xl shadow-amber-500/30">
+        <svg class="w-11 h-11 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4zM5 6H3v2a3 3 0 003 3M19 6h2v2a3 3 0 01-3 3" />
+        </svg>
+      </div>
+
+      <p id="winner-subtitle" class="text-amber-300 font-semibold uppercase tracking-wider text-xs sm:text-sm mb-1">
+        Игра завершена!
+      </p>
+      <h2 id="winner-headline" class="text-2xl sm:text-4xl font-extrabold text-white mb-6">
+        Победитель: Команда 1!
+      </h2>
+
+      <!-- Ranked Final Leaderboard -->
+      <div id="final-leaderboard" class="flex flex-col gap-3 mb-8 text-start">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Return to Initial Menu Button -->
+      <button type="button" id="back-to-menu-btn" onclick="returnToMenu()"
+        class="w-full sm:w-auto px-8 py-4 rounded-2xl gold-gradient text-slate-950 font-extrabold text-lg shadow-xl shadow-amber-500/20 transition transform hover:-translate-y-0.5">
+        В главное меню
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Confirm Return Modal (Custom non-blocking modal instead of confirm()) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 text-center animate-in">
+      <h3 id="modal-title" class="text-xl font-bold text-white mb-2">Выйти в меню?</h3>
+      <p id="modal-desc" class="text-slate-300 text-sm mb-6">Текущий прогресс игры будет сброшен.</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" id="modal-cancel-btn" onclick="closeConfirmModal()"
+          class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition">
+          Отмена
+        </button>
+        <button type="button" id="modal-confirm-btn" onclick="returnToMenu()"
+          class="py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold transition">
+          В меню
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="w-full max-w-5xl mx-auto px-4 py-4 text-center text-xs text-slate-400">
+    <span id="footer-text">טל מאדענס • Старый город Иерусалима</span>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. MULTILINGUAL DICTIONARY & 24 OLD CITY OF JERUSALEM QUESTIONS (GRADE 8)
+    // =========================================================================
+    const QUESTIONS_PER_TEAM_MAP = {
+      1: 10, // 10 questions total (10 for solo player)
+      2: 6,  // 12 questions total (6 per team)
+      3: 5,  // 15 questions total (5 per team)
+      4: 4   // 16 questions total (4 per team)
+    };
+
+    const UI_STRINGS = {
+      ru: {
+        dir: 'ltr',
+        badge: 'טל מאדענס',
+        headerTitle: 'Тайны Старого города',
+        menuBtn: 'В меню',
+        setupHeading: 'Старый город Иерусалима',
+        setupSubheading: 'טל מאדענס • Викторина для 8 класса (30 секунд на вопрос)',
+        labelLanguage: '1. Выберите язык игры:',
+        labelTeamCount: '2. Количество команд (1–4):',
+        questionPlan: (teams, perTeam, total) =>
+          teams === 1
+            ? `Всего вопросов в игре: ${total}`
+            : `По ${perTeam} вопр. на команду (всего ${total})`,
+        labelTeamNames: '3. Названия команд:',
+        defaultTeamPrefix: 'Команда',
+        startGameBtn: 'Начать игру',
+        questionCounter: (curr, total) => `Вопрос ${curr} / ${total}`,
+        activeTurn: (teamName) => `Отвечает: ${teamName}`,
+        soloTurn: (teamName) => `Игрок: ${teamName}`,
+        timerSec: 'сек',
+        pointsUnit: 'б.',
+        correctTitle: 'Правильно! +1 балл',
+        wrongTitle: 'Неправильно! 0 баллов',
+        timeoutTitle: 'Время вышло! 0 баллов',
+        nextQuestionBtn: 'Следующий вопрос →',
+        showResultsBtn: 'Показать итоги 🏆',
+        gameFinished: 'טל מאדענס • Игра завершена!',
+        winnerSingle: (name) => `Победитель: ${name}!`,
+        winnerTie: (names) => `Ничья! Лидеры: ${names}`,
+        soloSummary: (name, score, answered) => `${name}: ${score} из ${answered} вопросов`,
+        teamAnsweredSummary: (score, answered) => `Правильных ответов: ${score} из ${answered}`,
+        backToMenuBtn: 'В главное меню',
+        modalTitle: 'Вернуться в меню?',
+        modalDesc: 'Текущий прогресс и баллы команд будут сброшены.',
+        modalCancel: 'Продолжить игру',
+        modalConfirm: 'В меню',
+        footerText: 'טל מאדענס • Старый город Иерусалима'
+      },
+      he: {
+        dir: 'rtl',
+        badge: 'טל מאדענס',
+        headerTitle: 'סודות העיר העתיקה',
+        menuBtn: 'לתפריט',
+        setupHeading: 'חידון העיר העתיקה בירושלים',
+        setupSubheading: 'טל מאדענס • שאלות מאתגרות לכיתה ח׳ (30 שניות לכל שאלה)',
+        labelLanguage: '1. בחרו את שפת המשחק:',
+        labelTeamCount: '2. מספר הקבוצות (1–4):',
+        questionPlan: (teams, perTeam, total) =>
+          teams === 1
+            ? `סה״כ שאלות במשחק: ${total}`
+            : `${perTeam} שאלות לקבוצה (סה״כ ${total})`,
+        labelTeamNames: '3. שמות הקבוצות:',
+        defaultTeamPrefix: 'קבוצה',
+        startGameBtn: 'התחל משחק',
+        questionCounter: (curr, total) => `שאלה ${curr} מתוך ${total}`,
+        activeTurn: (teamName) => `תור של: ${teamName}`,
+        soloTurn: (teamName) => `שחקן: ${teamName}`,
+        timerSec: 'שנ׳',
+        pointsUnit: 'נק׳',
+        correctTitle: 'תשובה נכונה! +1 נקודה',
+        wrongTitle: 'תשובה שגויה! 0 נקודות',
+        timeoutTitle: 'נגמר הזמן! 0 נקודות',
+        nextQuestionBtn: 'לשאלה הבאה ←',
+        showResultsBtn: 'לסיכום ותוצאות 🏆',
+        gameFinished: 'טל מאדענס • המשחק הסתיים!',
+        winnerSingle: (name) => `המנצחת: ${name}!`,
+        winnerTie: (names) => `תיקו! המובילות: ${names}`,
+        soloSummary: (name, score, answered) => `${name}: ${score} מתוך ${answered} שאלות`,
+        teamAnsweredSummary: (score, answered) => `ענה נכון: ${score} מתוך ${answered} שאלות`,
+        backToMenuBtn: 'חזרה לתפריט הראשי',
+        modalTitle: 'לחזור לתפריט הראשי?',
+        modalDesc: 'הניקוד והתקדמות המשחק הנוכחי יימחקו.',
+        modalCancel: 'המשך במשחק',
+        modalConfirm: 'לתפריט',
+        footerText: 'טל מאדענס • חידון העיר העתיקה בירושלים'
+      },
+      en: {
+        dir: 'ltr',
+        badge: 'טל מאדענס',
+        headerTitle: 'Old City of Jerusalem',
+        menuBtn: 'Menu',
+        setupHeading: 'Old City of Jerusalem Quiz',
+        setupSubheading: 'טל מאדענס • Grade-8 Challenge (30 Seconds per Question)',
+        labelLanguage: '1. Select Game Language:',
+        labelTeamCount: '2. Number of Teams (1–4):',
+        questionPlan: (teams, perTeam, total) =>
+          teams === 1
+            ? `Total questions in game: ${total}`
+            : `${perTeam} questions per team (${total} total)`,
+        labelTeamNames: '3. Team Names:',
+        defaultTeamPrefix: 'Team',
+        startGameBtn: 'Start Game',
+        questionCounter: (curr, total) => `Question ${curr} / ${total}`,
+        activeTurn: (teamName) => `Turn: ${teamName}`,
+        soloTurn: (teamName) => `Player: ${teamName}`,
+        timerSec: 'sec',
+        pointsUnit: 'pts',
+        correctTitle: 'Correct! +1 point',
+        wrongTitle: 'Incorrect! 0 points',
+        timeoutTitle: 'Time is up! 0 points',
+        nextQuestionBtn: 'Next Question →',
+        showResultsBtn: 'See Final Results 🏆',
+        gameFinished: 'טל מאדענס • Game Over!',
+        winnerSingle: (name) => `Winner: ${name}!`,
+        winnerTie: (names) => `It's a Tie! Leaders: ${names}`,
+        soloSummary: (name, score, answered) => `${name}: ${score} out of ${answered} questions`,
+        teamAnsweredSummary: (score, answered) => `Answered correctly: ${score} of ${answered}`,
+        backToMenuBtn: 'Back to Main Menu',
+        modalTitle: 'Return to Main Menu?',
+        modalDesc: 'Current game progress and team scores will be reset.',
+        modalCancel: 'Keep Playing',
+        modalConfirm: 'Main Menu',
+        footerText: 'טל מאדענס • Old City of Jerusalem'
+      }
+    };
+
+    // 24 distinct questions strictly about the Old City of Jerusalem (8th-grade level)
+    // All 4 options per question are balanced in length and detail so the correct answer never stands out
+    const QUESTIONS = [
+      {
+        ru: {
+          q: 'На какие четыре исторических квартала делится территория внутри стен Старого города Иерусалима?',
+          options: [
+            'Еврейский, Мусульманский, Христианский и Армянский',
+            'Еврейский, Греческий, Мусульманский и Римский',
+            'Северный, Южный, Храмовый и Давидов',
+            'Христианский, Армянский, Караимский и Османский'
+          ],
+          explanation: 'Внутри стен Старого города расположены четыре квартала: Еврейский, Мусульманский (крупнейший), Христианский и Армянский (самый маленький).'
+        },
+        he: {
+          q: 'לאילו ארבעה רבעים היסטוריים מחולק השטח שבתוך חומות העיר העתיקה?',
+          options: [
+            'הרובע היהודי, המוסלמי, הנוצרי והארמני',
+            'הרובע היהודי, היווני, המוסלמי והרומי',
+            'הרובע הצפוני, הדרומי, הר הבית ועיר דוד',
+            'הרובע הנוצרי, הארמני, הקראי והעות׳מאני'
+          ],
+          explanation: 'בתוך חומות העיר העתיקה שוכנים ארבעה רבעים: היהודי, המוסלמי (הגדול ביותר), הנוצרי והארמני (הקטן ביותר).'
+        },
+        en: {
+          q: 'Into which four historic quarters is the area inside the Old City walls divided?',
+          options: [
+            'Jewish, Muslim, Christian, and Armenian Quarters',
+            'Jewish, Greek, Muslim, and Roman Quarters',
+            'Northern, Southern, Temple, and David’s Quarters',
+            'Christian, Armenian, Karaite, and Ottoman Quarters'
+          ],
+          explanation: 'Inside the Old City walls are four quarters: Jewish, Muslim (the largest), Christian, and Armenian (the smallest).'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Сколько всего ворот существует в современных стенах Старого города (включая замурованные Золотые ворота)?',
+          options: ['8 ворот', '6 ворот', '10 ворот', '12 ворот'],
+          explanation: 'В стенах Старого города 8 ворот: 7 открытых (Яффские, Дамасские, Львиные, Мусорные, Сионские, Новые, Цветочные) и 1 замурованные (Золотые ворота / Шаар ха-Рахамим).'
+        },
+        he: {
+          q: 'כמה שערים קיימים בסך הכול בחומות העיר העתיקה (כולל שער הרחמים החסום)?',
+          options: ['8 שערים', '6 שערים', '10 שערים', '12 שערים'],
+          explanation: 'בחומות העיר העתיקה יש 8 שערים: 7 פתוחים (יפו, שכם, האריות, האשפות, ציון, החדש והפרחים) ושער אחד חסום — שער הרחמים.'
+        },
+        en: {
+          q: 'How many gates exist in total in the Old City walls (including the sealed Golden Gate)?',
+          options: ['8 gates', '6 gates', '10 gates', '12 gates'],
+          explanation: 'There are 8 gates in total: 7 open gates (Jaffa, Damascus, Lions’, Dung, Zion, New, Herod’s) and 1 sealed gate (Golden Gate / Gate of Mercy).'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Кто из правителей построил современные каменные стены Старого города Иерусалима в XVI веке?',
+          options: [
+            'Султан Сулейман Великолепный',
+            'Иудейский царь Ирод Великий',
+            'Римский император Адриан',
+            'Король крестоносцев Балдуин I'
+          ],
+          explanation: 'Современные стены длиной около 4 км были возведены в 1537–1541 годах по приказу султана Сулеймана Великолепного.'
+        },
+        he: {
+          q: 'מי מהשליטים בנה את חומות העיר העתיקה הקיימות כיום במאה ה-16?',
+          options: [
+            'הסולטאן סולימאן המפואר',
+            'המלך הורדוס הגדול',
+            'הקיסר הרומי אדריאנוס',
+            'המלך הצלבני בלדווין'
+          ],
+          explanation: 'חומות העיר העתיקה שאנו רואים כיום (באורך כ-4 ק״מ) נבנו בשנים 1537–1541 בפקודת הסולטאן סולימאן המפואר.'
+        },
+        en: {
+          q: 'Which ruler constructed the present-day stone walls of the Old City in the 16th century?',
+          options: [
+            'Sultan Suleiman the Magnificent',
+            'King Herod the Great of Judea',
+            'Roman Emperor Hadrian',
+            'Crusader King Baldwin I'
+          ],
+          explanation: 'The existing 4-km-long Old City walls were built between 1537 and 1541 by Ottoman Sultan Suleiman the Magnificent.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Какой квартал Старого города является самым маленьким по площади и окружён собственной внутренней стеной?',
+          options: [
+            'Армянский квартал',
+            'Еврейский квартал',
+            'Христианский квартал',
+            'Мусульманский квартал'
+          ],
+          explanation: 'Армянский квартал в юго-западной части Старого города занимает около 14% его площади и исторически закрывал свои ворота на ночь.'
+        },
+        he: {
+          q: 'איזה רובע בעיר העתיקה הוא הקטן ביותר בשטחו ומוקף בחומה פנימית משלו?',
+          options: [
+            'הרובע הארמני',
+            'הרובע היהודי',
+            'הרובע הנוצרי',
+            'הרובע המוסלמי'
+          ],
+          explanation: 'הרובע הארמני בדרום-מערב העיר העתיקה תופס כ-14% משטחה, ובעבר שעריו הפנימיים היו ננעלים מדי לילה.'
+        },
+        en: {
+          q: 'Which quarter of the Old City is the smallest in area and enclosed by its own inner compound wall?',
+          options: [
+            'The Armenian Quarter',
+            'The Jewish Quarter',
+            'The Christian Quarter',
+            'The Muslim Quarter'
+          ],
+          explanation: 'Located in the southwestern corner, the Armenian Quarter covers about 14% of the Old City and historically locked its inner gates at night.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Почему Сионские ворота (Шаар Цион) в Старом городе до сих пор покрыты сотнями следов от пуль и осколков?',
+          options: [
+            'Следы боёв за Старый город в 1948 году',
+            'Следы осады римлян в 70 году н.э.',
+            'Следы штурма крестоносцев в 1099 году',
+            'Следы землетрясения 1927 года'
+          ],
+          explanation: 'В мае 1948 года бойцы «Пальмаха» прорывались через Сионские ворота на помощь осаждённому Еврейскому кварталу.'
+        },
+        he: {
+          q: 'מדוע אבני שער ציון שבעיר העתיקה מנוקבות עד היום במאות סימני ירי ורסיסים?',
+          options: [
+            'זכר לקרבות על העיר העתיקה ב-1948',
+            'זכר למצור הרומי על ירושלים ב-70',
+            'זכר לכיבוש הצלבני של העיר ב-1099',
+            'זכר לרעידת האדמה הגדולה ב-1927'
+          ],
+          explanation: 'במאי 1948 פרצו לוחמי הפלמ״ח דרך שער ציון בניסיון לחבור אל הרובע היהודי הנצור, וסימני הקרב נשמרו על השער.'
+        },
+        en: {
+          q: 'Why are the stones of Zion Gate (Sha’ar Zion) still pockmarked with hundreds of bullet and shrapnel holes?',
+          options: [
+            'Scars from the 1948 battles for the Old City',
+            'Damage from the Roman siege in 70 CE',
+            'Marks from the Crusader assault in 1099',
+            'Cracks from the major 1927 earthquake'
+          ],
+          explanation: 'In May 1948, Palmach fighters breached Zion Gate trying to relieve the besieged Jewish Quarter; the battle scars were preserved.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Какие ворота Старого города получили своё название «Мусорные ворота» (Шаар ха-Ашпот)?',
+          options: [
+            'Южные ворота для вывоза золы и отходов',
+            'Северные ворота у древнего городского рынка',
+            'Западные ворота у старой каменоломни',
+            'Восточные ворота напротив Масличной горы'
+          ],
+          explanation: 'Через Шаар ха-Ашпот (ближайшие ворота к Стене Плача) в древности выносили отходы из города в долину Гей-Бен-Хинном.'
+        },
+        he: {
+          q: 'מדוע נקרא "שער האשפות" שבחומת העיר העתיקה בשם זה?',
+          options: [
+            'דרכו הוציאו בעבר אשפה ופסולת מהעיר',
+            'הוא נבנה משברי אבנים ישנות שנאספו',
+            'לידו שכן שוק הסחורות הישן של העיר',
+            'ממנו יצאה הדרך אל מחצבות האבן'
+          ],
+          explanation: 'שער האשפות (השער הקרוב ביותר לכותל המערבי) שימש בימי קדם להוצאת פסולת ואפר מן העיר אל גיא בן הינום.'
+        },
+        en: {
+          q: 'How did the Dung Gate (Sha’ar HaAshpot) in the Old City wall get its name?',
+          options: [
+            'Refuse and ashes were carried out through it',
+            'It was constructed from recycled stone rubble',
+            'A scrap and goods bazaar stood beside it',
+            'It led directly to ancient stone quarries'
+          ],
+          explanation: 'Located closest to the Western Wall, the Dung Gate was used in antiquity to remove waste and ashes from the city to the Hinnom Valley.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Что такое «Кардо» (Cardo), остатки которого можно увидеть в центре Еврейского квартала Старого города?',
+          options: [
+            'Главная торговая улица с колоннами римской эпохи',
+            'Подземный каменный акведук эпохи царя Соломона',
+            'Мощная оборонительная башня эпохи крестоносцев',
+            'Древний открытый амфитеатр для собраний горожан'
+          ],
+          explanation: 'Кардо Максимус — широкая мощёная улица с колоннами, пересекавшая Иерусалим с севера на юг в римско-византийскую эпоху.'
+        },
+        he: {
+          q: 'מהו ה"קארדו" ששרידיו המרשימים נחשפו בלב הרובע היהודי בעיר העתיקה?',
+          options: [
+            'רחוב העמודים המסחרי מהתקופה הרומית',
+            'אמת מים תת-קרקעית מימי שלמה המלך',
+            'מגדל שמירה מבוצר מהתקופה הצלבנית',
+            'אמפיתיאטרון עתיק להתכנסות תושבים'
+          ],
+          explanation: 'הקארדו מקסימוס היה שדרת העמודים הראשית שחצתה את ירושלים מצפון לדרום בתקופה הרומית והביזנטית.'
+        },
+        en: {
+          q: 'What is the "Cardo," whose remains are preserved in the heart of the Jewish Quarter?',
+          options: [
+            'The main colonnaded street of Roman Jerusalem',
+            'An underground stone aqueduct of King Solomon',
+            'A fortified watchtower from the Crusader era',
+            'An ancient open-air amphitheater for gatherings'
+          ],
+          explanation: 'The Cardo Maximus was the wide, column-lined main thoroughfare running north–south through Roman and Byzantine Jerusalem.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Какая знаменитая синагога в Еврейском квартале носит название, в переводе с иврита означающее «Руина»?',
+          options: [
+            'Синагога «Хурва»',
+            'Синагога «Тиферет Исраэль»',
+            'Синагога Рамбана',
+            'Синагога «Элиягу ха-Нави»'
+          ],
+          explanation: 'Синагога «Хурва» была разрушена в 1721 году и пролежала в руинах более 140 лет, пока её не отстроили; после разрушения в 1948 году её вновь восстановили в 2010 году.'
+        },
+        he: {
+          q: 'איזה בית כנסת מפורסם ברובע היהודי נושא שם שמשמעותו היא "הריסה", זכר לתקופה שבה עמד חרב?',
+          options: [
+            'בית הכנסת החורבה',
+            'בית הכנסת תפארת ישראל',
+            'בית הכנסת הרמב״ן',
+            'בית הכנסת אליהו הנביא'
+          ],
+          explanation: 'בית הכנסת החורבה נהרס ב-1721 ועמד בחורבנו מעל 140 שנה; לאחר שנהרס שוב ב-1948, הוא שוחזר מחדש ונחנך ב-2010.'
+        },
+        en: {
+          q: 'Which famous synagogue in the Jewish Quarter bears a Hebrew name literally meaning "The Ruin"?',
+          options: [
+            'The Hurva Synagogue',
+            'The Tiferet Yisrael Synagogue',
+            'The Ramban Synagogue',
+            'The Eliyahu HaNavi Synagogue'
+          ],
+          explanation: 'Destroyed in 1721, the Hurva Synagogue lay in ruins for over 140 years; destroyed again in 1948, it was rebuilt and rededicated in 2010.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Чем является Стена Плача (Котель ха-Маарави) с точки зрения архитектуры эпохи Второго Храма?',
+          options: [
+            'Западной подпорной стеной Храмовой горы',
+            'Внешней стеной здания Святая Святых',
+            'Городской оборонительной стеной Давида',
+            'Западной стеной римской крепости Антония'
+          ],
+          explanation: 'Царь Ирод окружил Храмовую гору четырьмя гигантскими подпорными стенами, чтобы создать огромную платформу; Стена Плача — часть западной из них.'
+        },
+        he: {
+          q: 'מהו הכותל המערבי מבחינה אדריכלית והיסטורית מתקופת בית שני?',
+          options: [
+            'קיר תמך מערבי של רחבת הר הבית',
+            'הקיר החיצוני של מבנה קודש הקודשים',
+            'חומת העיר המערבית מימי דוד המלך',
+            'הקיר המערבי של מצודת אנטוניה'
+          ],
+          explanation: 'המלך הורדוס הקיף את הר הבית בארבעה קירות תמך אדירים כדי ליצור רחבה גדולה; הכותל המערבי הוא חלק מקיר התמך המערבי.'
+        },
+        en: {
+          q: 'Architecturally, what is the Western Wall (HaKotel HaMa’aravi) from the Second Temple era?',
+          options: [
+            'The western retaining wall of the Temple Mount',
+            'The outer wall of the Temple’s Holy of Holies',
+            'The western city defense wall of King David',
+            'The western wall of the Antonia Fortress'
+          ],
+          explanation: 'King Herod surrounded the Temple Mount with four massive retaining walls to support a vast platform; the Western Wall is part of the western one.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Почему Цитадель у Яффских ворот называется «Башней Давида» (Мигдаль Давид), хотя её построил не царь Давид?',
+          options: [
+            'Византийцы приняли башню Ирода за дворец Давида',
+            'Царь Давид хранил в этой башне царскую казну',
+            'Британские власти назвали её так в 1917 году',
+            'Внутри цитадели расположена гробница Давида'
+          ],
+          explanation: 'В византийскую эпоху самую высокую башню крепости Ирода («Фазаэль») приняли за башню Давида, и это название закрепилось за всей цитаделью.'
+        },
+        he: {
+          q: 'מדוע המצודה שליד שער יפו נקראת "מגדל דוד", אף על פי שדוד המלך לא בנה אותה?',
+          options: [
+            'הביזנטים זיהו בטעות את מגדל הורדוס כמגדל דוד',
+            'דוד המלך שמר בתוך המצודה את אוצרות הממלכה',
+            'השלטון הבריטי העניק למצודה את השם ב-1917',
+            'בתוך חצר המצודה נמצא קברו של דוד המלך'
+          ],
+          explanation: 'בתקופה הביזנטית זיהו בטעות את המגדל הגבוה שבנה הורדוס כמגדלו של דוד המלך, והשם דבק בכל המצודה.'
+        },
+        en: {
+          q: 'Why is the Citadel next to Jaffa Gate called the "Tower of David" even though King David never built it?',
+          options: [
+            'Byzantines mistook Herod’s tower for David’s palace',
+            'King David stored the royal treasury inside it',
+            'British authorities named it so in 1917',
+            'King David’s tomb lies inside the courtyard'
+          ],
+          explanation: 'In the Byzantine era, the tallest tower of Herod’s citadel was mistakenly identified as King David’s tower, and the name stuck.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Какие ворота Старого города считаются самыми красивыми и богато украшенными, а на иврите называются «Шаар Шхем»?',
+          options: [
+            'Дамасские ворота',
+            'Яффские ворота',
+            'Львиные ворота',
+            'Цветочные ворота'
+          ],
+          explanation: 'Дамасские ворота (Шаар Шхем) выходят на дорогу в сторону Шхема и Дамаска; под ними также сохранились ворота римской эпохи.'
+        },
+        he: {
+          q: 'איזה שער בחומות העיר העתיקה נחשב למפואר ולמעוטר ביותר, וממנו יצאה הדרך צפונה לשכם ולדמשק?',
+          options: [
+            'שער שכם',
+            'שער יפו',
+            'שער האריות',
+            'שער הפרחים'
+          ],
+          explanation: 'שער שכם (המכונה באנגלית Damascus Gate) הוא השער המפואר ביותר בחומה הצפונית, ומתחתיו השתמרו שרידי השער הרומי.'
+        },
+        en: {
+          q: 'Which Old City gate is the most ornate and leads north toward Nablus (Shechem) and Damascus?',
+          options: [
+            'Damascus Gate',
+            'Jaffa Gate',
+            'Lions’ Gate',
+            'Herod’s Gate'
+          ],
+          explanation: 'Damascus Gate (Sha’ar Shechem) is the grandest gate in the northern wall, with remains of the Roman-era gate preserved beneath it.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Что изображено на каменных барельефах по обе стороны от Львиных ворот (Шаар ха-Арайот) на восточной стене Старого города?',
+          options: [
+            'Два парных изображения львов',
+            'Два двуглавых орла Византии',
+            'Семисвечник (Менора) и шофар',
+            'Корона и скипетр султана'
+          ],
+          explanation: 'По легенде, султан Сулейман приказал высечь у ворот изображения львов после сна, в котором львы угрожали растерзать его, если он не обнесёт город стеной.'
+        },
+        he: {
+          q: 'מה חקוק בתבליטי האבן משני צדדיו של שער האריות בחומה המזרחית של העיר העתיקה?',
+          options: [
+            'זוגות של אריות משני צדי השער',
+            'זוג נשרים דו-ראשיים מהתקופה הביזנטית',
+            'מנורת שבעת הקנים ושופר עתיק',
+            'כתר ושרביט של הסולטאן העות׳מאני'
+          ],
+          explanation: 'על פי האגדה, הסולטאן סולימאן הציב תבליטי אריות בשער המזרחי בעקבות חלום שבו אריות איימו לטרוף אותו אם לא יבנה חומה לירושלים.'
+        },
+        en: {
+          q: 'What is carved in stone relief on both sides of the Lions’ Gate (Sha’ar HaArayot) in the eastern wall?',
+          options: [
+            'Pairs of lions flanking the archway',
+            'Byzantine double-headed eagles',
+            'A seven-branched Menorah and shofar',
+            'The Ottoman Sultan’s crown and scepter'
+          ],
+          explanation: 'Legend says Sultan Suleiman placed lion reliefs on the eastern gate after dreaming lions would devour him unless he walled Jerusalem.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Какая главная христианская святыня расположена в центре Христианского квартала Старого города?',
+          options: [
+            'Храм Гроба Господня',
+            'Базилика Рождества Христова',
+            'Церковь Всех Наций',
+            'Монастырь Святого Креста'
+          ],
+          explanation: 'Храм Гроба Господня в Христианском квартале построен на месте, где согласно христианской традиции был распят, погребён и воскрес Иисус.'
+        },
+        he: {
+          q: 'איזו כנסייה מרכזית וחשובה בעולם הנוצרי שוכנת בלב הרובע הנוצרי שבעיר העתיקה?',
+          options: [
+            'כנסיית הקבר',
+            'כנסיית המולד',
+            'כנסיית כל העמים',
+            'מנזר המצלבה'
+          ],
+          explanation: 'כנסיית הקבר בלב הרובע הנוצרי נבנתה על המקום שבו על פי המסורת הנוצרית נצלב ישו, נקבר וקם לתחייה.'
+        },
+        en: {
+          q: 'Which major Christian church stands at the heart of the Old City’s Christian Quarter?',
+          options: [
+            'The Church of the Holy Sepulchre',
+            'The Church of the Nativity',
+            'The Church of All Nations',
+            'The Monastery of the Cross'
+          ],
+          explanation: 'Located in the Christian Quarter, the Church of the Holy Sepulchre stands on the traditional site of Jesus’s crucifixion, burial, and resurrection.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Как называется знаменитая улица в Мусульманском и Христианском кварталах, по которой согласно христианской традиции Иисус шёл на Голгофу?',
+          options: [
+            'Виа Долороза («Путь Скорби»)',
+            'Улица Ха-Гай («Долинная»)',
+            'Улица Царя Давида',
+            'Улица Хабад'
+          ],
+          explanation: 'Виа Долороза начинается в Мусульманском квартале у Львиных ворот и ведёт через 14 остановок (стояний) к Храму Гроба Господня.'
+        },
+        he: {
+          q: 'מה שמו של הרחוב המפורסם החוצה את הרובע המוסלמי והנוצרי, שלאורכו צעד ישו בדרכו האחרונה על פי המסורת הנוצרית?',
+          options: [
+            'ויה דולורוזה ("דרך הייסורים")',
+            'רחוב הגיא ("אל-וואד")',
+            'רחוב המלך דוד',
+            'רחוב חב״ד'
+          ],
+          explanation: 'הוויה דולורוזה מתחילה באזור שער האריות שברובע המוסלמי ומסתיימת בכנסיית הקבר שברובע הנוצרי.'
+        },
+        en: {
+          q: 'What is the name of the famous route winding through the Muslim and Christian Quarters, believed to be the path Jesus walked to his crucifixion?',
+          options: [
+            'Via Dolorosa ("Way of Suffering")',
+            'HaGai Street ("Valley Street")',
+            'King David Street',
+            'Chabad Street'
+          ],
+          explanation: 'The Via Dolorosa begins near Lions’ Gate in the Muslim Quarter and leads through 14 stations to the Church of the Holy Sepulchre.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Какое архитектурное сооружение с позолоченным куполом возвышается в центре Храмовой горы и было построено в конце VII века?',
+          options: [
+            'Купол Скалы (Кипат ха-Села)',
+            'Мечеть Аль-Акса',
+            'Мечеть халифа Омара',
+            'Башня Фазаэль'
+          ],
+          explanation: 'Купол Скалы (691 г. н.э.) построен над Краеугольным камнем (Эвен ха-Штия) и является древнейшим сохранившимся памятником исламской архитектуры.'
+        },
+        he: {
+          q: 'איזה מבנה מתומן בעל כיפה מוזהבת ניצב במרכז הר הבית ונבנה בסוף המאה ה-7 לספירה?',
+          options: [
+            'כיפת הסלע',
+            'מסגד אל-אקצא',
+            'מסגד עומר',
+            'מגדל פצאל'
+          ],
+          explanation: 'כיפת הסלע (שנת 691 לספירה) נבנתה מעל אבן השתייה והיא המבנה המוסלמי הקדום ביותר ששרד בשלמותו.'
+        },
+        en: {
+          q: 'Which octagonal monument topped with a golden dome stands at the center of the Temple Mount and dates to the late 7th century?',
+          options: [
+            'The Dome of the Rock',
+            'Al-Aqsa Mosque',
+            'The Mosque of Omar',
+            'Phasael Tower'
+          ],
+          explanation: 'Built in 691 CE over the Foundation Stone (Even HaShtiya), the Dome of the Rock is the oldest surviving Islamic monument.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Почему Золотые ворота (Шаар ха-Рахамим) в восточной стене Старого города наглухо заложены камнем?',
+          options: [
+            'Их замуровал султан Сулейман в XVI веке',
+            'Они обрушились во время урагана в XIX веке',
+            'Их закрыли из-за крутого обрыва у стены',
+            'Их построили изначально как глухую стену'
+          ],
+          explanation: 'Султан Сулейман приказал замуровать Золотые ворота и разбить перед ними кладбище, так как по еврейской традиции Мессия войдёт в Иерусалим именно через них.'
+        },
+        he: {
+          q: 'מדוע "שער הרחמים" שבחומת העיר העתיקה המזרחית חסום באבנים עד היום?',
+          options: [
+            'הסולטאן סולימאן אטם אותו במאה ה-16',
+            'הוא קרס בסופת שלגים קשה ונסתם',
+            'המעבר דרכו נאסר בגלל תהום עמוקה',
+            'הוא נבנה מלכתחילה כקיר אטום ללא פתח'
+          ],
+          explanation: 'הסולטאן סולימאן המפואר אטם את שער הרחמים באבנים, ועל פי המסורת העממית עשה זאת כדי למנוע את בוא המשיח שאמור להיכנס דרכו.'
+        },
+        en: {
+          q: 'Why is the Golden Gate (Gate of Mercy / Sha’ar HaRahamim) in the eastern wall sealed shut with stone?',
+          options: [
+            'Sultan Suleiman walled it up in the 1500s',
+            'It collapsed during a severe winter storm',
+            'It was closed due to a steep cliff outside',
+            'It was built originally as a solid blind wall'
+          ],
+          explanation: 'Sultan Suleiman sealed the Golden Gate in the 1500s; popular tradition holds he did so to block the Messiah, who is prophesied to enter through it.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Что такое «Широкая стена» (Ха-Хома ха-Рехава), открытая археологами в Еврейском квартале Старого города?',
+          options: [
+            'Оборонительная стена царя Хизкиягу (толщиной 7 м)',
+            'Внешняя стена королевского дворца крестоносцев',
+            'Каменный фундамент римского храма Юпитера',
+            'Подпорная стена крытого османского базара'
+          ],
+          explanation: 'Царь Хизкиягу в конце VIII века до н.э. возвёл стену толщиной около 7 метров, чтобы защитить расширившийся западный холм Иерусалима от армии Синаххериба.'
+        },
+        he: {
+          q: 'מהי "החומה הרחבה" שנחשפה בחפירות הארכיאולוגיות ברובע היהודי בעיר העתיקה?',
+          options: [
+            'חומת הגנה שבנה המלך חזקיהו (בעובי 7 מ׳)',
+            'החומה החיצונית של ארמון הצלבנים',
+            'יסודות האבן של מקדש יופיטר הרומי',
+            'קיר התמך של השוק העות׳מאני המקורה'
+          ],
+          explanation: 'המלך חזקיהו בנה בסוף המאה ה-8 לפנה״ס חומה אדירה בעובי כ-7 מטרים כדי להגן על תושבי הגבעה המערבית מפני צבא סנחריב.'
+        },
+        en: {
+          q: 'What is the "Broad Wall" (HaHoma HaRehava) uncovered by archaeologists in the Jewish Quarter?',
+          options: [
+            'A 7-meter-thick defensive wall of King Hezekiah',
+            'An outer wall of a Crusader royal palace',
+            'The stone foundation of a Roman Jupiter temple',
+            'A retaining wall of the Ottoman covered bazaar'
+          ],
+          explanation: 'In the late 8th century BCE, King Hezekiah built this 7-meter-thick fortification to protect Jerusalem’s expanded western hill from Sennacherib’s army.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Какой уникальный маршрут для туристов и школьников оборудован прямо наверху стен Старого города?',
+          options: [
+            '«Прогулка по стенам» (Тайелет ха-Хомот)',
+            'Канатная дорога между башнями ворот',
+            'Подземный ход внутри крепостной стены',
+            'Смотровой фуникулёр вдоль Южной стены'
+          ],
+          explanation: '«Тайелет ха-Хомот» позволяет пройти по верху стен Сулеймана Великолепного и увидеть все 4 квартала с высоты птичьего полёта.'
+        },
+        he: {
+          q: 'איזה מסלול טיול מיוחד פועל ממש על גבי חומות העיר העתיקה בירושלים?',
+          options: [
+            '"טיילת החומות" לאורך ראש החומה',
+            'רכבל תיירותי בין מגדלי השערים',
+            'מעבר תת-קרקעי בתוך עובי החומה',
+            'רכבת תצפית לאורך החומה הדרומית'
+          ],
+          explanation: '"טיילת החומות" מאפשרת לצעוד על החומות שבנה סולימאן המפואר ולהשקיף מלמעלה על ארבעת הרבעים ועל ירושלים החדשה.'
+        },
+        en: {
+          q: 'What unique pedestrian route runs directly atop the ramparts of the Old City walls?',
+          options: [
+            'The Ramparts Walk (Tayelet HaHomot)',
+            'An aerial cable car between gate towers',
+            'An underground passage inside the walls',
+            'A scenic funicular along the southern wall'
+          ],
+          explanation: 'The Ramparts Walk lets visitors walk along the top of Sultan Suleiman’s walls with panoramic views over the Old City’s quarters.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'В каком году Иерусалим, включая Старый город и Стену Плача, был объединён под израильским контролем во время Шестидневной войны?',
+          options: ['В 1967 году', 'В 1948 году', 'В 1956 году', 'В 1973 году'],
+          explanation: '7 июня 1967 года (28 ияра) израильские десантники вошли в Старый город через Львиные ворота и вышли к Стене Плача.'
+        },
+        he: {
+          q: 'באיזו שנה אוחדה ירושלים, כולל העיר העתיקה והכותל המערבי, במהלך מלחמת ששת הימים?',
+          options: ['בשנת 1967', 'בשנת 1948', 'בשנת 1956', 'בשנת 1973'],
+          explanation: 'בכ״ח באייר תשכ״ז (7 ביוני 1967) פרצו הצנחנים דרך שער האריות אל העיר העתיקה והגיעו אל הכותל המערבי.'
+        },
+        en: {
+          q: 'In what year was Jerusalem, including the Old City and the Western Wall, reunified during the Six-Day War?',
+          options: ['1967', '1948', '1956', '1973'],
+          explanation: 'On June 7, 1967 (28 Iyar), Israeli paratroopers entered the Old City through Lions’ Gate and reached the Western Wall.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Какие ворота Старого города были пробиты в стене в 1889 году, чтобы облегчить проход паломникам из новых районов в Христианский квартал?',
+          options: [
+            'Новые ворота',
+            'Яффские ворота',
+            'Мусорные ворота',
+            'Сионские ворота'
+          ],
+          explanation: 'Новые ворота (Шаар ха-Хадаш) — самые «молодые» из 8 ворот Старого города, открытые в северо-западной стене при султане Абдул-Хамиде II.'
+        },
+        he: {
+          q: 'איזה שער נפרץ בחומה הצפון-מערבית בשנת 1889 כדי להקל על המעבר מהשכונות החדשות אל הרובע הנוצרי?',
+          options: [
+            'השער החדש',
+            'שער יפו',
+            'שער האשפות',
+            'שער ציון'
+          ],
+          explanation: 'השער החדש הוא הצעיר מבין שערי העיר העתיקה; הוא נפתח בשנת 1889 באישור הסולטאן העות׳מאני עבדול חמיד השני.'
+        },
+        en: {
+          q: 'Which gate was opened in the northwestern wall in 1889 to ease access between the new neighborhoods and the Christian Quarter?',
+          options: [
+            'The New Gate',
+            'Jaffa Gate',
+            'Dung Gate',
+            'Zion Gate'
+          ],
+          explanation: 'The New Gate is the youngest of the Old City’s eight gates, opened in 1889 by permission of Ottoman Sultan Abdul Hamid II.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Почему Яффские ворота (Шаар Яфо) на западной стене Старого города названы именно так?',
+          options: [
+            'От них шла главная дорога в порт Яффо',
+            'Их построили богатые купцы из Яффо',
+            'Камни для ворот привезли через Яффо',
+            'Они выходят на дорогу к реке Яркон'
+          ],
+          explanation: 'Яффские ворота — главный западный вход в Старый город, от которого шла древняя дорога на запад к порту Яффо.'
+        },
+        he: {
+          q: 'מדוע נקרא השער המערבי של העיר העתיקה בשם "שער יפו"?',
+          options: [
+            'ממנו יצאה הדרך הראשית אל נמל יפו',
+            'הוא נבנה על ידי סוחרים שהגיעו מיפו',
+            'אבני השער הובאו באוניות דרך יפו',
+            'ממנו יצאה הדרך אל נחל הירקון'
+          ],
+          explanation: 'שער יפו הוא השער המערבי המרכזי של העיר העתיקה, וממנו יצאה הדרך ההיסטורית אל נמל יפו שעל חוף הים התיכון.'
+        },
+        en: {
+          q: 'Why is the main western entrance to the Old City called "Jaffa Gate" (Sha’ar Yafo)?',
+          options: [
+            'It started the main road to Jaffa port',
+            'It was funded by merchants from Jaffa',
+            'Its stones were shipped via Jaffa port',
+            'It opened onto the road to the Yarkon'
+          ],
+          explanation: 'Jaffa Gate is the main western entrance of the Old City, where the historic highway to the Mediterranean port of Jaffa began.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Что такое «Туннели Стены Плача» (Минхарот ха-Котель) в Старом городе?',
+          options: [
+            'Подземный путь вдоль скрытой части Стены Плача',
+            'Современная линия метро под Старым городом',
+            'Пещера, где хранятся Свитки Мёртвого моря',
+            'Тайный подземный ход из Яффских ворот'
+          ],
+          explanation: 'Стена Плача тянется почти на 488 метров, но на открытой площади видна лишь её часть; остальная часть доступна в подземных туннелях вдоль стены Ирода.'
+        },
+        he: {
+          q: 'מהן "מנהרות הכותל" שבעיר העתיקה?',
+          options: [
+            'מסלול תת-קרקעי לאורך המשך הכותל המערבי',
+            'קו רכבת תחתית מודרני מתחת לעיר העתיקה',
+            'מערה עתיקה שבה שמורות מגילות מדבר יהודה',
+            'מעבר תת-קרקעי סודי מתחת לשער יפו'
+          ],
+          explanation: 'אורכו הכולל של הכותל המערבי הוא כ-488 מטרים, ורוב חלקו הצפוני מכוסה בבנייה — מנהרות הכותל חושפות את אבניו הענקיות מתחת לאדמה.'
+        },
+        en: {
+          q: 'What are the "Western Wall Tunnels" (Minharot HaKotel) in the Old City?',
+          options: [
+            'An underground path along the hidden Western Wall',
+            'A modern subway line beneath the Old City',
+            'The cave where the Dead Sea Scrolls are stored',
+            'A secret passage running beneath Jaffa Gate'
+          ],
+          explanation: 'The Western Wall stretches nearly 488 meters, most of it hidden beneath later buildings; the tunnels reveal the rest of Herod’s massive masonry underground.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Какой знаменитый крытый рынок с каменными сводами проходит по границе кварталов в центре Старого города?',
+          options: [
+            'Рынок Сук Хан эз-Зейт',
+            'Рынок Махане Иегуда',
+            'Рынок Кармель',
+            'Рынок Пишпешим'
+          ],
+          explanation: 'Узкие сводчатые улочки Старого города (Сук Хан эз-Зейт, рынок специй и мясников) сохранили средневековую планировку и торгуют товарами уже много веков.'
+        },
+        he: {
+          q: 'איזה שוק מקורה וציורי עובר בלב העיר העתיקה לאורך תוואי הקארדו העתיק?',
+          options: [
+            'שוק ח׳אן א-זית',
+            'שוק מחנה יהודה',
+            'שוק הכרמל',
+            'שוק הפשפשים'
+          ],
+          explanation: 'סמטאות השוק המקורות של העיר העתיקה (כמו ח׳אן א-זית) עוברות ממש על תוואי הקארדו הרומי-ביזנטי ושומרות על אופיין מימי הביניים.'
+        },
+        en: {
+          q: 'Which famous vaulted stone bazaar runs right through the heart of the Old City along the path of the ancient Cardo?',
+          options: [
+            'Suq Khan ez-Zeit',
+            'Mahane Yehuda Market',
+            'Carmel Market',
+            'Jaffa Flea Market'
+          ],
+          explanation: 'The vaulted medieval alleys of Suq Khan ez-Zeit follow the exact path of the ancient Roman Cardo through the center of the Old City.'
+        },
+        correct: 0
+      },
+      {
+        ru: {
+          q: 'Какой главный строительный материал придаёт стенам и зданиям Старого города характерный золотисто-кремовый оттенок на закате?',
+          options: [
+            'Местный светлый известняк (иерусалимский камень)',
+            'Красный гранит из пустынных гор Эйлата',
+            'Чёрный вулканический базальт с Голанских высот',
+            'Белый полированный мрамор из Южной Италии'
+          ],
+          explanation: 'Иерусалимский известняк (Эвен Иерушалмит) традиционно использовался при строительстве стен и домов Старого города, а позже стал обязательным по закону для всех зданий города.'
+        },
+        he: {
+          q: 'איזה חומר בנייה מקומי מעניק לחומות העיר העתיקה ולבתיה את הגוון הזהוב-בהיר המפורסם שלהן בשקיעה?',
+          options: [
+            'אבן גיר ירושלמית מקומית',
+            'אבן גרניט אדומה מהרי אילת',
+            'אבן בזלת שחורה מרמת הגולן',
+            'אבן שיש לבנה שהובאה מאיטליה'
+          ],
+          explanation: 'האבן הירושלמית שימשה לבניית החומות, המקדשים והבתים בעיר העתיקה, ובהמשך הפכה לחובת בנייה בכל רחבי ירושלים.'
+        },
+        en: {
+          q: 'Which local building material gives the Old City walls and houses their iconic golden-cream glow at sunset?',
+          options: [
+            'Local pale Jerusalem limestone',
+            'Red desert granite from Eilat',
+            'Black volcanic basalt from the Golan',
+            'White polished marble from Italy'
+          ],
+          explanation: 'Local Jerusalem limestone was used to build the Old City’s walls and homes, and later became legally required for buildings across Jerusalem.'
+        },
+        correct: 0
+      }
+    ];
+
+    // =========================================================================
+    // 2. GAME STATE
+    // =========================================================================
+    let state = {
+      lang: 'ru',
+      teamCount: 2,
+      teams: [], // [{ id, name, score, questionsAnswered }, ...]
+      currentQuestionIndex: 0,
+      gameQuestions: [],
+      timer: 30,
+      timerInterval: null,
+      answered: false
+    };
+
+    const TEAM_COLORS = [
+      { ring: 'border-amber-400', badge: 'bg-amber-400 text-slate-950', text: 'text-amber-300' },
+      { ring: 'border-sky-400', badge: 'bg-sky-400 text-slate-950', text: 'text-sky-300' },
+      { ring: 'border-emerald-400', badge: 'bg-emerald-400 text-slate-950', text: 'text-emerald-300' },
+      { ring: 'border-purple-400', badge: 'bg-purple-400 text-slate-950', text: 'text-purple-300' }
+    ];
+
+    // =========================================================================
+    // 3. SETUP & LOCALIZATION LOGIC
+    // =========================================================================
+    function setLanguage(lang) {
+      const prevPrefix = UI_STRINGS[state.lang].defaultTeamPrefix;
+      state.lang = lang;
+      const t = UI_STRINGS[lang];
+
+      // Update HTML lang and dir attributes (RTL for Hebrew, LTR for RU/EN)
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+
+      // Update static UI labels
+      document.getElementById('header-badge').textContent = t.badge;
+      document.getElementById('header-title').textContent = t.headerTitle;
+      document.getElementById('header-menu-btn').textContent = t.menuBtn;
+      document.getElementById('setup-heading').textContent = t.setupHeading;
+      document.getElementById('setup-subheading').textContent = t.setupSubheading;
+      document.getElementById('label-language').textContent = t.labelLanguage;
+      document.getElementById('label-team-count').textContent = t.labelTeamCount;
+      document.getElementById('label-team-names').textContent = t.labelTeamNames;
+      document.getElementById('start-game-btn').textContent = t.startGameBtn;
+      document.getElementById('timer-sec-label').textContent = t.timerSec;
+      document.getElementById('back-to-menu-btn').textContent = t.backToMenuBtn;
+      document.getElementById('modal-title').textContent = t.modalTitle;
+      document.getElementById('modal-desc').textContent = t.modalDesc;
+      document.getElementById('modal-cancel-btn').textContent = t.modalCancel;
+      document.getElementById('modal-confirm-btn').textContent = t.modalConfirm;
+      document.getElementById('footer-text').textContent = t.footerText;
+
+      updateQuestionPlanBadge();
+
+      // Highlight selected language button
+      ['ru', 'he', 'en'].forEach(code => {
+        const btn = document.getElementById(`lang-btn-${code}`);
+        if (code === lang) {
+          btn.className = 'lang-btn py-3 px-3 rounded-2xl border-2 border-amber-400 bg-amber-400/20 text-amber-200 font-bold text-sm sm:text-base transition flex flex-col items-center justify-center gap-1 shadow-lg shadow-amber-500/10';
+        } else {
+          btn.className = 'lang-btn py-3 px-3 rounded-2xl border-2 border-slate-700 bg-slate-800/60 hover:border-slate-500 text-slate-300 font-bold text-sm sm:text-base transition flex flex-col items-center justify-center gap-1';
+        }
+      });
+
+      // Update default team names in inputs if user hasn't customized them
+      renderTeamInputs(prevPrefix);
+    }
+
+    function updateQuestionPlanBadge() {
+      const t = UI_STRINGS[state.lang];
+      const perTeam = QUESTIONS_PER_TEAM_MAP[state.teamCount];
+      const total = perTeam * state.teamCount;
+      document.getElementById('question-plan-badge').textContent = t.questionPlan(state.teamCount, perTeam, total);
+    }
+
+    function setTeamCount(count) {
+      state.teamCount = count;
+      [1, 2, 3, 4].forEach(num => {
+        const btn = document.getElementById(`count-btn-${num}`);
+        if (num === count) {
+          btn.className = 'count-btn py-3 rounded-2xl border-2 border-amber-400 bg-amber-400 text-slate-950 font-extrabold text-lg transition shadow-lg shadow-amber-500/20';
+        } else {
+          btn.className = 'count-btn py-3 rounded-2xl border-2 border-slate-700 bg-slate-800/60 hover:border-slate-500 text-slate-200 font-extrabold text-lg transition';
+        }
+      });
+      updateQuestionPlanBadge();
+      renderTeamInputs();
+    }
+
+    function renderTeamInputs(prevPrefix = null) {
+      const container = document.getElementById('team-inputs-container');
+      const t = UI_STRINGS[state.lang];
+      const existingValues = [];
+
+      // Preserve custom typed names
+      for (let i = 0; i < 4; i++) {
+        const inp = document.getElementById(`team-input-${i}`);
+        if (inp) {
+          let val = inp.value.trim();
+          if (prevPrefix && val === `${prevPrefix} ${i + 1}`) {
+            val = `${t.defaultTeamPrefix} ${i + 1}`;
+          }
+          existingValues[i] = val;
+        }
+      }
+
+      container.innerHTML = '';
+      for (let i = 0; i < state.teamCount; i++) {
+        const color = TEAM_COLORS[i];
+        const defaultName = existingValues[i] || `${t.defaultTeamPrefix} ${i + 1}`;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative flex items-center';
+        wrapper.innerHTML = `
+          <span class="w-7 h-7 rounded-lg ${color.badge} font-extrabold text-xs flex items-center justify-center shrink-0 mx-2.5 absolute pointer-events-none">
+            ${i + 1}
+          </span>
+          <input
+            type="text"
+            id="team-input-${i}"
+            maxlength="24"
+            value="${escapeHtml(defaultName)}"
+            placeholder="${t.defaultTeamPrefix} ${i + 1}"
+            class="w-full py-3 px-11 rounded-2xl bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-white font-medium text-sm sm:text-base transition"
+          />
+        `;
+        container.appendChild(wrapper);
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 5. GAMEPLAY ENGINE
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function shuffleQuestionOptions(questionObj) {
+      // Create shuffled indices [0, 1, 2, 3] so the correct answer isn't always first
+      const indices = shuffleArray([0, 1, 2, 3]);
+      return {
+        ...questionObj,
+        optionOrder: indices,
+        shuffledCorrectIndex: indices.indexOf(questionObj.correct)
+      };
+    }
+
+    function startGame() {
+      const t = UI_STRINGS[state.lang];
+      state.teams = [];
+
+      for (let i = 0; i < state.teamCount; i++) {
+        const inputEl = document.getElementById(`team-input-${i}`);
+        const name = (inputEl && inputEl.value.trim()) ? inputEl.value.trim() : `${t.defaultTeamPrefix} ${i + 1}`;
+        state.teams.push({
+          id: i,
+          name,
+          score: 0,
+          questionsAnswered: 0
+        });
+      }
+
+      // Total questions scale dynamically with number of teams:
+      // 1 team -> 10, 2 teams -> 12 (6 each), 3 teams -> 15 (5 each), 4 teams -> 16 (4 each)
+      const perTeam = QUESTIONS_PER_TEAM_MAP[state.teamCount];
+      const totalQuestionsNeeded = perTeam * state.teamCount;
+
+      state.currentQuestionIndex = 0;
+      state.gameQuestions = shuffleArray(QUESTIONS)
+        .slice(0, totalQuestionsNeeded)
+        .map(q => shuffleQuestionOptions(q));
+
+      // Switch screens
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('winner-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      document.getElementById('game-screen').classList.add('flex');
+      document.getElementById('header-menu-btn').classList.remove('hidden');
+
+      stopConfetti();
+      renderQuestion();
+    }
+
+    function getActiveTeamIndex() {
+      return state.currentQuestionIndex % state.teams.length;
+    }
+
+    function renderScoreboard() {
+      const board = document.getElementById('scoreboard-grid');
+      const t = UI_STRINGS[state.lang];
+      const activeIdx = getActiveTeamIndex();
+
+      // Adjust grid columns dynamically based on team count
+      const colsClass =
+        state.teams.length === 1 ? 'grid-cols-1 max-w-xs mx-auto w-full' :
+        state.teams.length === 2 ? 'grid-cols-2' :
+        state.teams.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4';
+
+      board.className = `grid ${colsClass} gap-2.5 sm:gap-3`;
+      board.innerHTML = '';
+
+      state.teams.forEach((team, idx) => {
+        const isTurn = idx === activeIdx;
+        const color = TEAM_COLORS[idx];
+        const card = document.createElement('div');
+        card.className = isTurn
+          ? `rounded-2xl p-3 sm:p-3.5 bg-slate-800/95 border-2 ${color.ring} shadow-lg transition-all transform scale-[1.02]`
+          : 'rounded-2xl p-3 sm:p-3.5 bg-slate-900/75 border border-slate-800 opacity-80 transition-all';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-lg ${color.badge} font-extrabold text-xs flex items-center justify-center shrink-0">
+                ${idx + 1}
+              </span>
+              <span class="font-bold text-sm sm:text-base text-white truncate">${escapeHtml(team.name)}</span>
+            </div>
+            <div class="px-2.5 py-0.5 rounded-lg bg-slate-950/80 border border-slate-700/80 shrink-0">
+              <span class="font-extrabold text-base sm:text-lg ${color.text}">${team.score}</span>
+              <span class="text-[11px] text-slate-400 ms-0.5">${t.pointsUnit}</span>
+            </div>
+          </div>
+        `;
+        board.appendChild(card);
+      });
+    }
+
+    function renderQuestion() {
+      clearInterval(state.timerInterval);
+      state.answered = false;
+      state.timer = 30;
+
+      const t = UI_STRINGS[state.lang];
+      const qObj = state.gameQuestions[state.currentQuestionIndex];
+      const localizedQ = qObj[state.lang];
+      const activeTeam = state.teams[getActiveTeamIndex()];
+
+      renderScoreboard();
+
+      // Update header indicators
+      document.getElementById('question-counter').textContent = t.questionCounter(
+        state.currentQuestionIndex + 1,
+        state.gameQuestions.length
+      );
+      document.getElementById('active-turn-badge').textContent =
+        state.teams.length === 1 ? t.soloTurn(activeTeam.name) : t.activeTurn(activeTeam.name);
+
+      // Update question text
+      document.getElementById('question-text').textContent = localizedQ.q;
+
+      // Hide feedback panel
+      const feedbackBox = document.getElementById('feedback-box');
+      feedbackBox.classList.add('hidden');
+
+      // Render 4 options
+      const optionsGrid = document.getElementById('options-grid');
+      optionsGrid.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      qObj.optionOrder.forEach((origIdx, displayIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `option-btn-${displayIdx}`;
+        btn.onclick = () => handleAnswer(displayIdx);
+        btn.className =
+          'option-btn w-full text-start p-4 rounded-2xl bg-slate-800/85 border-2 border-slate-700 text-slate-100 font-medium text-sm sm:text-base flex items-start gap-3 cursor-pointer';
+
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-600 text-amber-300 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+            ${letters[displayIdx]}
+          </span>
+          <span class="leading-snug">${escapeHtml(localizedQ.options[origIdx])}</span>
+        `;
+        optionsGrid.appendChild(btn);
+      });
+
+      // Start 30-second countdown
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        state.timer--;
+        updateTimerDisplay();
+
+        if (state.timer <= 0) {
+          clearInterval(state.timerInterval);
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const timerText = document.getElementById('timer-text');
+      const timerBar = document.getElementById('timer-bar');
+
+      timerText.textContent = state.timer;
+      const pct = Math.max(0, (state.timer / 30) * 100);
+      timerBar.style.width = `${pct}%`;
+
+      if (state.timer <= 10) {
+        timerText.classList.add('timer-urgent');
+        timerBar.classList.remove('bg-amber-400');
+        timerBar.classList.add('bg-rose-500');
+      } else {
+        timerText.classList.remove('timer-urgent');
+        timerBar.classList.remove('bg-rose-500');
+        timerBar.classList.add('bg-amber-400');
+      }
+    }
+
+    function handleAnswer(selectedDisplayIdx) {
+      if (state.answered) return;
+      state.answered = true;
+      clearInterval(state.timerInterval);
+
+      const t = UI_STRINGS[state.lang];
+      const qObj = state.gameQuestions[state.currentQuestionIndex];
+      const localizedQ = qObj[state.lang];
+      const correctDisplayIdx = qObj.shuffledCorrectIndex;
+      const isCorrect = selectedDisplayIdx === correctDisplayIdx;
+      const activeTeam = state.teams[getActiveTeamIndex()];
+
+      // Record that this specific team has played this question
+      activeTeam.questionsAnswered += 1;
+
+      // Disable all buttons and highlight correct/wrong
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`option-btn-${i}`);
+        btn.disabled = true;
+        btn.classList.remove('cursor-pointer');
+
+        if (i === correctDisplayIdx) {
+          btn.className =
+            'w-full text-start p-4 rounded-2xl bg-emerald-950/90 border-2 border-emerald-400 text-emerald-100 font-semibold text-sm sm:text-base flex items-start gap-3 shadow-lg shadow-emerald-500/15';
+        } else if (i === selectedDisplayIdx && !isCorrect) {
+          btn.className =
+            'w-full text-start p-4 rounded-2xl bg-rose-950/90 border-2 border-rose-500 text-rose-100 font-semibold text-sm sm:text-base flex items-start gap-3';
+        } else {
+          btn.classList.add('opacity-45');
+        }
+      }
+
+      // Award +1 point if correct
+      if (isCorrect) {
+        activeTeam.score += 1;
+        renderScoreboard();
+      }
+
+      showFeedback(
+        isCorrect ? t.correctTitle : t.wrongTitle,
+        localizedQ.explanation,
+        isCorrect ? 'success' : 'error'
+      );
+    }
+
+    function handleTimeout() {
+      if (state.answered) return;
+      state.answered = true;
+
+      const t = UI_STRINGS[state.lang];
+      const qObj = state.gameQuestions[state.currentQuestionIndex];
+      const localizedQ = qObj[state.lang];
+      const correctDisplayIdx = qObj.shuffledCorrectIndex;
+      const activeTeam = state.teams[getActiveTeamIndex()];
+
+      // Record that this specific team has played this question (0 points on timeout)
+      activeTeam.questionsAnswered += 1;
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`option-btn-${i}`);
+        btn.disabled = true;
+        btn.classList.remove('cursor-pointer');
+
+        if (i === correctDisplayIdx) {
+          btn.className =
+            'w-full text-start p-4 rounded-2xl bg-emerald-950/90 border-2 border-emerald-400 text-emerald-100 font-semibold text-sm sm:text-base flex items-start gap-3';
+        } else {
+          btn.classList.add('opacity-45');
+        }
+      }
+
+      showFeedback(t.timeoutTitle, localizedQ.explanation, 'error');
+    }
+
+    function showFeedback(title, explanation, status) {
+      const t = UI_STRINGS[state.lang];
+      const box = document.getElementById('feedback-box');
+      const titleEl = document.getElementById('feedback-title');
+      const expEl = document.getElementById('feedback-explanation');
+      const nextBtn = document.getElementById('next-question-btn');
+
+      box.classList.remove('hidden', 'bg-emerald-950/60', 'border-emerald-500/40', 'bg-rose-950/60', 'border-rose-500/40');
+      titleEl.classList.remove('text-emerald-300', 'text-rose-300');
+
+      if (status === 'success') {
+        box.classList.add('bg-emerald-950/60', 'border-emerald-500/40');
+        titleEl.classList.add('text-emerald-300');
+      } else {
+        box.classList.add('bg-rose-950/60', 'border-rose-500/40');
+        titleEl.classList.add('text-rose-300');
+      }
+
+      titleEl.textContent = title;
+      expEl.textContent = explanation;
+
+      const isLast = state.currentQuestionIndex === state.gameQuestions.length - 1;
+      nextBtn.textContent = isLast ? t.showResultsBtn : t.nextQuestionBtn;
+    }
+
+    function nextQuestion() {
+      if (state.currentQuestionIndex < state.gameQuestions.length - 1) {
+        state.currentQuestionIndex++;
+        renderQuestion();
+      } else {
+        showWinnerScreen();
+      }
+    }
+
+    // =========================================================================
+    // 6. END SCREEN & WINNER ANNOUNCEMENT (INDIVIDUAL TEAM QUESTION COUNTS)
+    // =========================================================================
+    function showWinnerScreen() {
+      clearInterval(state.timerInterval);
+      const t = UI_STRINGS[state.lang];
+
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('flex');
+      document.getElementById('winner-screen').classList.remove('hidden');
+
+      // Sort teams descending by score
+      const sortedTeams = [...state.teams].sort((a, b) => b.score - a.score);
+      const topScore = sortedTeams[0].score;
+      const winners = sortedTeams.filter(team => team.score === topScore);
+
+      document.getElementById('winner-subtitle').textContent = t.gameFinished;
+
+      if (state.teams.length === 1) {
+        const solo = sortedTeams[0];
+        document.getElementById('winner-headline').textContent = t.soloSummary(
+          solo.name,
+          solo.score,
+          solo.questionsAnswered
+        );
+      } else if (winners.length === 1) {
+        document.getElementById('winner-headline').textContent = t.winnerSingle(winners[0].name);
+      } else {
+        const namesList = winners.map(w => w.name).join(' & ');
+        document.getElementById('winner-headline').textContent = t.winnerTie(namesList);
+      }
+
+      // Build final ranked leaderboard showing each team's own answered question count
+      const leaderboardEl = document.getElementById('final-leaderboard');
+      leaderboardEl.innerHTML = '';
+
+      sortedTeams.forEach((team, rankIdx) => {
+        const isTop = team.score === topScore;
+        const medal = rankIdx === 0 ? '🥇' : rankIdx === 1 ? '🥈' : rankIdx === 2 ? '🥉' : '🏅';
+        const row = document.createElement('div');
+        row.className = isTop
+          ? 'flex items-center justify-between gap-3 p-4 rounded-2xl bg-amber-400/15 border-2 border-amber-400 shadow-lg'
+          : 'flex items-center justify-between gap-3 p-4 rounded-2xl bg-slate-900/80 border border-slate-700/80';
+
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-2xl shrink-0">${medal}</span>
+            <div class="min-w-0">
+              <div class="font-bold text-base sm:text-lg text-white truncate">${escapeHtml(team.name)}</div>
+              <div class="text-xs sm:text-sm text-slate-300">
+                ${t.teamAnsweredSummary(team.score, team.questionsAnswered)}
+              </div>
+            </div>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-xl bg-slate-950/90 border border-slate-700 font-extrabold text-amber-300 text-base sm:text-lg shrink-0">
+            ${team.score} / ${team.questionsAnswered} ${t.pointsUnit}
+          </div>
+        `;
+        leaderboardEl.appendChild(row);
+      });
+
+      launchConfetti();
+    }
+
+    // =========================================================================
+    // 7. MENU NAVIGATION & RESET
+    // =========================================================================
+    function confirmReturnToMenu() {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function returnToMenu() {
+      clearInterval(state.timerInterval);
+      closeConfirmModal();
+      stopConfetti();
+
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('flex');
+      document.getElementById('winner-screen').classList.add('hidden');
+      document.getElementById('header-menu-btn').classList.add('hidden');
+      document.getElementById('setup-screen').classList.remove('hidden');
+
+      // Re-sync language & team inputs so user can pick language/teams again
+      setLanguage(state.lang);
+      setTeamCount(state.teamCount);
+    }
+
+    // =========================================================================
+    // 8. LIGHTWEIGHT CELEBRATION CONFETTI
+    // =========================================================================
+    let confettiAnimId = null;
+    let particles = [];
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#fbbf24', '#38bdf8', '#34d399', '#f472b6', '#ffffff'];
+      particles = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 9 + 5,
+        h: Math.random() * 5 + 3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: Math.random() * 3 + 2,
+        speedX: Math.random() * 2 - 1,
+        angle: Math.random() * 360,
+        spin: Math.random() * 6 - 3
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.angle += p.spin;
+          if (p.y > canvas.height) p.y = -10;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // Initialize default menu state on load
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage('ru');
+      setTeamCount(2);
+    });
+  </script>
+</body>
+</html>
